@@ -53,12 +53,17 @@ app.get("/apps", async (req, res) => {
     //console.log(req.query);
     const {limit, skip} = req.query
     //console.log(limit);
-    
-    const apps = await appsCollection.find()
+    const total = await appsCollection.countDocuments();
+    const apps = await appsCollection
+    .find()
     .limit(Number(limit))
     .skip(Number(skip))
-    .project({description: 0, rating: 0}).toArray();
-    res.send(apps);
+    .project({description: 0, rating: 0})
+    .toArray();
+
+    res.send({
+      total, apps});
+
   } catch (error) {
     console.log(error);
     res.status(500).json({ error: "Internal Server Error" });
