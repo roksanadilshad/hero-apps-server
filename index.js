@@ -51,15 +51,22 @@ const appsCollection = database.collection("apps");
 app.get("/apps", async (req, res) => {
   try {
     //console.log(req.query);
-    const {limit, skip} = req.query
-    //console.log(limit);
-    const total = await appsCollection.countDocuments();
+    const {limit = 0 , skip = 0 , sort='size', order='desc'} = req.query
+    //console.log(sort, order);
+    const sortOption = {};
+     sortOption[sort || "size"] = order === 'asc' ? 1 : -1;
+//console.log(sortOption);
+
     const apps = await appsCollection
     .find()
+    .sort(sortOption)
     .limit(Number(limit))
     .skip(Number(skip))
     .project({description: 0, rating: 0})
     .toArray();
+
+     const total = await appsCollection.
+    countDocuments();
 
     res.send({
       total, apps});
