@@ -51,14 +51,26 @@ const appsCollection = database.collection("apps");
 app.get("/apps", async (req, res) => {
   try {
     //console.log(req.query);
-    const {limit = 0 , skip = 0 , sort='size', order='desc'} = req.query
-    //console.log(sort, order);
+    const {
+      limit = 0 ,
+       skip = 0 ,
+        sort='size',
+         order='desc',
+          search = "" 
+        } = req.query
+    console.log(sort, order, search);
     const sortOption = {};
      sortOption[sort || "size"] = order === 'asc' ? 1 : -1;
 //console.log(sortOption);
 
+       const query = search ? {
+        title: { $regex: search, $options: "i" }} 
+        : {}; 
+        //console.log("search", query);
+        
+
     const apps = await appsCollection
-    .find()
+    .find(query)
     .sort(sortOption)
     .limit(Number(limit))
     .skip(Number(skip))
@@ -66,7 +78,7 @@ app.get("/apps", async (req, res) => {
     .toArray();
 
      const total = await appsCollection.
-    countDocuments();
+    countDocuments(query);
 
     res.send({
       total, apps});
